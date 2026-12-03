@@ -1,8 +1,12 @@
 .workflow-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding-bottom: 30px
+    padding: 26px 30px 38px
 }
 
 .workflow-heading {
@@ -1215,6 +1219,12 @@
     .workflow-lesson>input:nth-of-type(3),
     .workflow-lesson>input:nth-of-type(4) {
         grid-row: 2
+    }
+}
+
+@media (max-width: 760px) {
+    .workflow-page {
+        padding: 19px 13px 30px
     }
 }
 
