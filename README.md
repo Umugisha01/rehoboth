@@ -143,6 +143,12 @@ npm run dev
 
 Open `http://localhost:5173` and sign in with `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`. Vite forwards `/api` requests to `http://localhost:8080`; the browser does not connect directly to PostgreSQL.
 
+### Install GraceLink on a phone or computer
+
+The production frontend is an installable Progressive Web App (PWA). Deploy it to an HTTPS address, open that address in a supported browser, and choose **Install app** in GraceLink or the browser's install menu. On iPhone or iPad, open the site in Safari, tap **Share**, then choose **Add to Home Screen**. Once installed, GraceLink opens in its own app window without browser controls.
+
+The service worker caches only the built frontend shell and static assets. Sign-in, the API, and church records still require an internet connection; API responses and sensitive records are not cached for offline use. The local Vite development server is for development and is not an installable production distribution.
+
 ## How the connections fit together
 
 ```text

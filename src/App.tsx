@@ -16,6 +16,7 @@ import VisitorsPage from "./VisitorsPage";
 import PastoralCarePage from "./PastoralCarePage";
 import SpiritualJourneyPage from "./SpiritualJourneyPage";
 import ActivitiesPage from "./ActivitiesPage";
+import PwaInstallButton, { type InstallPromptEvent } from "./PwaInstallButton";
 import adeprLogo from "./assets/adepr-logo.png";
 
 type View = "dashboard" | "members" | "visitors" | "ministries" | "care" | "journey" | "activities" | "administration" | "finance" | "settings";
@@ -87,6 +88,8 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [csrf, setCsrf] = useState("");
   const [checking, setChecking] = useState(true);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [pwaInstalled, setPwaInstalled] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
   const [previewMembers, setPreviewMembers] = useState(initialDemoMembers);
   const [view, setView] = useState<View>("dashboard");
@@ -107,6 +110,32 @@ export default function App() {
     if (!demoMode) return;
     return subscribeDemoMembers(setPreviewMembers);
   }, [demoMode]);
+
+  useEffect(() => {
+    const displayMode = window.matchMedia("(display-mode: standalone)");
+    const updateInstalled = () => {
+      const appleStandalone = Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+      setPwaInstalled(displayMode.matches || appleStandalone);
+    };
+    const onBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setPwaInstalled(true);
+      setInstallPrompt(null);
+    };
+
+    updateInstalled();
+    displayMode.addEventListener("change", updateInstalled);
+    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+    window.addEventListener("appinstalled", onAppInstalled);
+    return () => {
+      displayMode.removeEventListener("change", updateInstalled);
+      window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", onAppInstalled);
+    };
+  }, []);
 
   const loadSidebarMinistries = useCallback(async () => {
     if (!user) return;
@@ -162,8 +191,15 @@ export default function App() {
     setLoginError("");
   };
 
+  const installButton = <PwaInstallButton
+    installPrompt={installPrompt}
+    installed={pwaInstalled}
+    onPromptConsumed={() => setInstallPrompt(null)}
+    onInstalled={() => setPwaInstalled(true)}
+  />;
+
   if (checking) return <div className="loading-screen">Loading GraceLink…</div>;
-  if (!user) return <LoginScreen onLogin={login} onDemo={startDemo} error={loginError} apiUnavailable={apiUnavailable} />;
+  if (!user) return <LoginScreen onLogin={login} onDemo={startDemo} error={loginError} apiUnavailable={apiUnavailable} installButton={installButton} />;
 
   return <div className="app-shell">
     {mobileNav && <button className="mobile-backdrop" onClick={() => setMobileNav(false)} aria-label="Close navigation" />}
@@ -231,7 +267,7 @@ export default function App() {
       <header className="topbar">
         <button className="menu-button" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={20} /></button>
         <label className="topbar-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && search.trim() && view !== "ministries") setView("members"); }} placeholder="Search members, ministries, groups, activities…" aria-label="Global search" /><kbd>⌘ K</kbd></label>
-        <div className="topbar-actions"><div className="notification-wrap"><button className="icon-button notification" onClick={() => setNotifications(!notifications)} aria-label="Notifications"><Bell size={18} /></button>{notifications && <div className="notification-popover"><strong>Notifications</strong><p>No new notifications.</p><small>Reminders will appear here when the notification API is enabled.</small></div>}</div><button className="add-button" onClick={() => setView("members")}><Plus size={17} /> Add Member</button><button className="user-menu" onClick={() => void logout()} title="Sign out"><span>{initials(user.displayName || user.email)}</span><ChevronDown size={14} /></button></div>
+        <div className="topbar-actions">{installButton}<div className="notification-wrap"><button className="icon-button notification" onClick={() => setNotifications(!notifications)} aria-label="Notifications"><Bell size={18} /></button>{notifications && <div className="notification-popover"><strong>Notifications</strong><p>No new notifications.</p><small>Reminders will appear here when the notification API is enabled.</small></div>}</div><button className="add-button" onClick={() => setView("members")}><Plus size={17} /> Add Member</button><button className="user-menu" onClick={() => void logout()} title="Sign out"><span>{initials(user.displayName || user.email)}</span><ChevronDown size={14} /></button></div>
       </header>
       {demoMode && <div className="demo-banner" role="status"><strong>DEMO PREVIEW</strong> Fictional sample data only. Changes remain in browser memory until you leave the preview; no backend or database requests are made.</div>}
       {apiUnavailable && <div className="api-banner" role="alert">GraceLink API is unavailable. Start the Spring Boot service and configure PostgreSQL.</div>}
@@ -304,8 +340,8 @@ function DemoPreviewWorkspace({
   </>;
 }
 
-function LoginScreen({ onLogin, onDemo, error, apiUnavailable }: { onLogin: (email: string, password: string) => Promise<void>; onDemo: () => void; error: string; apiUnavailable: boolean }) {
-  return <main className="login-shell"><form className="login-card" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); void onLogin(String(data.get("email")), String(data.get("password"))); }}>
+function LoginScreen({ onLogin, onDemo, error, apiUnavailable, installButton }: { onLogin: (email: string, password: string) => Promise<void>; onDemo: () => void; error: string; apiUnavailable: boolean; installButton: React.ReactNode }) {
+  return <main className="login-shell"><div className="login-install">{installButton}</div><form className="login-card" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); void onLogin(String(data.get("email")), String(data.get("password"))); }}>
     <div className="login-brand"><span className="brand-mark"><img src={adeprLogo} alt="ADEPR logo" /></span><span className="brand-text"><span className="brand-subtitle">Itorero</span><span className="brand-title">Rehoboth</span></span></div><p className="eyebrow">CHURCH MANAGEMENT</p><h1>Welcome back</h1><p className="login-description">Sign in with your church account to continue.</p>
     {apiUnavailable && <div className="error-banner">Cannot reach the API. Start the backend and configure PostgreSQL.</div>}{error && <div className="error-banner" role="alert">{error}</div>}
     <label>Email address<input name="email" type="email" autoComplete="username" required /></label><label>Password<input name="password" type="password" autoComplete="current-password" required /></label><button className="add-button login-submit">Sign in</button><small>Accounts are provisioned by a system administrator.</small>

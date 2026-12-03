@@ -1213,6 +1213,75 @@ tbody tr:last-child td {
     }
 }
 
+.login-shell {
+    position: relative
+}
+
+.login-install {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1
+}
+
+.install-app-button {
+    height: 36px;
+    white-space: nowrap
+}
+
+.pwa-install-dialog {
+    width: min(440px, 100%)
+}
+
+.pwa-install-content {
+    padding: 18px 22px 22px;
+    color: #536176;
+    font-size: 13px;
+    line-height: 1.6
+}
+
+.pwa-install-content p {
+    margin: 0 0 13px
+}
+
+.pwa-install-content p:last-child {
+    margin-bottom: 0
+}
+
+.pwa-install-note {
+    border-radius: 8px;
+    background: #f4f7fb;
+    padding: 11px 13px;
+    font-size: 12px
+}
+
+.pwa-install-error {
+    color: #a53d3d
+}
+
+@media(max-width:450px) {
+    .login-install {
+        top: 12px;
+        right: 12px
+    }
+
+    .topbar-actions .install-app-button {
+        width: 38px;
+        height: 36px;
+        padding: 0;
+        font-size: 0
+    }
+
+    .topbar-actions .install-app-button svg {
+        width: 17px;
+        height: 17px
+    }
+
+    .pwa-install-content {
+        padding: 16px
+    }
+}
+
 @media(max-width:450px) {
     .topbar-actions .add-button {
         height: 36px;
