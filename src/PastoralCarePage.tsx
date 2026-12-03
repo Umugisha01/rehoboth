@@ -27,7 +27,6 @@ export default function PastoralCarePage({ csrf, demoMode }: { csrf: string; dem
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
-    if (demoMode) return;
     setLoading(true);
     setError("");
     try {
@@ -112,12 +111,11 @@ export default function PastoralCarePage({ csrf, demoMode }: { csrf: string; dem
     URL.revokeObjectURL(link.href);
   };
 
-  if (demoMode) return <WorkflowDemoNotice />;
   const careCase = selected?.careCase;
   const dialogTitle = dialog === "create" ? "Open care case" : dialog === "edit" ? "Update care case" : "Schedule follow-up";
   return <section className="workflow-page">
     <header className="workflow-heading">
-      <div><p className="eyebrow">CONFIDENTIAL MINISTRY</p><h1>Pastoral Care</h1><p>Coordinate care plans and follow-ups for authorized pastoral staff only.</p></div>
+      <div><p className="eyebrow">{demoMode ? "DEMO PREVIEW · FICTIONAL CARE RECORDS" : "CONFIDENTIAL MINISTRY"}</p><h1>Pastoral Care</h1><p>Coordinate care plans and follow-ups for authorized pastoral staff only.</p></div>
       <div className="workflow-heading-actions">
         <button className="secondary-button" onClick={exportRows} disabled={!rows.length}><Download size={15} /> Export current page</button>
         <button className="add-button" onClick={() => { setNotice(""); setDialog("create"); }}><Plus size={16} /> Open care case</button>
@@ -236,8 +234,5 @@ function Info({ label, value }: { label: string; value: string }) {
 }
 function Pager({ page, totalPages, setPage }: { page: number; totalPages: number; setPage: (page: number) => void }) {
   return <footer className="workflow-pager"><span>{totalPages ? `Page ${page + 1} of ${totalPages}` : "No pages"}</span><div><button className="secondary-button" disabled={page <= 0} onClick={() => setPage(page - 1)}>Previous</button><button className="secondary-button" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Next</button></div></footer>;
-}
-function WorkflowDemoNotice() {
-  return <section className="workflow-demo-notice"><HeartHandshake size={24} /><div><strong>Pastoral care is confidential and database-backed</strong><p>Demo preview does not load sample case notes or submit changes. Sign in with an authorized pastoral role to access this module.</p></div></section>;
 }
 function label(value: string) { return value.toLowerCase().replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }

@@ -7,8 +7,9 @@ import {
 import {
   Cell, Pie, PieChart, ResponsiveContainer, Tooltip,
 } from "recharts";
-import { api, ApiError, type DashboardSummary, type Member, type MemberStatus, type Page,
+import { api, ApiError, setDemoApiEnabled, type DashboardSummary, type Member, type MemberStatus, type Page,
   type Ministry, type MinistryMember, type MinistryLeader, type ChildRecord, type ChildClass, type ChildGuardianLink } from "./api";
+import { setDemoMembers, subscribeDemoMembers } from "./demoApi";
 import MemberProfile from "./MemberProfile";
 import AdministrationPage from "./AdministrationPage";
 import VisitorsPage from "./VisitorsPage";
@@ -54,7 +55,7 @@ const initialDemoMinistries: Ministry[] = [
   { id: "demo-ministry-7", code: "MIN-007", name: "Abakuze", shortName: "Abakuze", description: "Abasheshe Akanguhe", category: "Senior Fellowship", type: "MINISTRY", icon: "HeartHandshake", establishedAt: "2026-01-01", status: "ACTIVE", meetingDay: "Wednesday", meetingTime: "14:00", location: "Fellowship Hall", objectives: "Provide fellowship, pastoral support and intergenerational wisdom.", subministries: 0, leaderCount: 1, memberCount: 28, activeMemberCount: 28, membershipSettings: '{"allowMultipleMembers":true,"allowMemberMultipleMinistries":true,"requireApproval":false,"leadersManageRoster":true,"allowRoleAssignment":true,"allowSubministries":true,"allowMultipleLeaders":true}' },
   { id: "demo-ministry-8", code: "MIN-008", name: "Urubyiruko", shortName: "Urubyiruko", description: "Youth Ministry", category: "Youth", type: "MINISTRY", icon: "Users", establishedAt: "2026-01-01", status: "ACTIVE", meetingDay: "Saturday", meetingTime: "14:00", location: "Youth Hall", objectives: "Build Christian youth through discipleship, fellowship, leadership and service.", subministries: 0, leaderCount: 2, memberCount: 87, activeMemberCount: 82, membershipSettings: '{"allowMultipleMembers":true,"allowMemberMultipleMinistries":true,"requireApproval":false,"leadersManageRoster":true,"allowRoleAssignment":true,"allowSubministries":true,"allowMultipleLeaders":true}', customFields: [{ id:"demo-field-8",key:"youth_group",label:"Youth group",type:"DROPDOWN",options:'["Youth Fellowship","Young Adults"]',required:false,sortOrder:1 }] },
 ];
-const demoUser: User = { email: "preview@gracelink.local", displayName: "Demo Preview", roles: ["DEMO PREVIEW"] };
+const demoUser: User = { email: "preview@gracelink.local", displayName: "Demo Preview", roles: ["DEMO PREVIEW", "ROLE_SUPER_ADMIN"] };
 const errorText = (error: unknown) => error instanceof Error ? error.message : "The request failed.";
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("");
 const titleCase = (value?: string) => value ? value.toLowerCase().split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ") : "—";
@@ -99,6 +100,14 @@ export default function App() {
   const [ministriesExpanded, setMinistriesExpanded] = useState(false);
   const [selectedMinistryId, setSelectedMinistryId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (demoMode) setDemoMembers(previewMembers);
+  }, [demoMode, previewMembers]);
+  useEffect(() => {
+    if (!demoMode) return;
+    return subscribeDemoMembers(setPreviewMembers);
+  }, [demoMode]);
+
   const loadSidebarMinistries = useCallback(async () => {
     if (!user) return;
     if (demoMode) {
@@ -136,6 +145,7 @@ export default function App() {
   };
   const logout = async () => {
     if (demoMode) {
+      setDemoApiEnabled(false);
       setDemoMode(false);
       setUser(null);
       return;
@@ -144,6 +154,8 @@ export default function App() {
     catch (error) { setLoginError(errorText(error)); }
   };
   const startDemo = () => {
+    setDemoApiEnabled(true);
+    setPreviewMembers(initialDemoMembers);
     setDemoMode(true);
     setUser(demoUser);
     setApiUnavailable(false);
@@ -151,7 +163,7 @@ export default function App() {
   };
 
   if (checking) return <div className="loading-screen">Loading GraceLink…</div>;
-  if (!user) return <LoginScreen onLogin={login} onDemo={startDemo} allowDemo={import.meta.env.DEV} error={loginError} apiUnavailable={apiUnavailable} />;
+  if (!user) return <LoginScreen onLogin={login} onDemo={startDemo} error={loginError} apiUnavailable={apiUnavailable} />;
 
   return <div className="app-shell">
     {mobileNav && <button className="mobile-backdrop" onClick={() => setMobileNav(false)} aria-label="Close navigation" />}
@@ -159,13 +171,13 @@ export default function App() {
       <a className="brand" href="#" onClick={(event) => { event.preventDefault(); setView("dashboard"); }}><span className="brand-mark"><img src={adeprLogo} alt="ADEPR logo" /></span><span className="brand-text"><span className="brand-subtitle">Itorero</span><span className="brand-title">Rehoboth</span></span></a>
       <nav className="nav" aria-label="Main navigation">
         {navigation.map(({ id, label, icon: Icon }) => {
-          if (id === "administration" && !user.roles.some((role) =>
+          if (!demoMode && id === "administration" && !user.roles.some((role) =>
             ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_AUDITOR"].includes(role))) return null;
-          if (id === "visitors" && !user.roles.some((role) =>
+          if (!demoMode && id === "visitors" && !user.roles.some((role) =>
             ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_PASTOR", "ROLE_VISITOR_COORDINATOR"].includes(role))) return null;
-          if (id === "care" && !user.roles.some((role) =>
+          if (!demoMode && id === "care" && !user.roles.some((role) =>
             ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_PASTOR", "ROLE_PASTORAL_CARE_LEAD"].includes(role))) return null;
-          if (id === "journey" && !user.roles.some((role) =>
+          if (!demoMode && id === "journey" && !user.roles.some((role) =>
             ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_PASTOR", "ROLE_DISCIPLESHIP_COORDINATOR"].includes(role))) return null;
           if (id === "activities" && !demoMode && !user.roles.some((role) =>
             ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_PASTOR", "ROLE_ACTIVITY_COORDINATOR"].includes(role))) return null;
@@ -221,27 +233,83 @@ export default function App() {
         <label className="topbar-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && search.trim() && view !== "ministries") setView("members"); }} placeholder="Search members, ministries, groups, activities…" aria-label="Global search" /><kbd>⌘ K</kbd></label>
         <div className="topbar-actions"><div className="notification-wrap"><button className="icon-button notification" onClick={() => setNotifications(!notifications)} aria-label="Notifications"><Bell size={18} /></button>{notifications && <div className="notification-popover"><strong>Notifications</strong><p>No new notifications.</p><small>Reminders will appear here when the notification API is enabled.</small></div>}</div><button className="add-button" onClick={() => setView("members")}><Plus size={17} /> Add Member</button><button className="user-menu" onClick={() => void logout()} title="Sign out"><span>{initials(user.displayName || user.email)}</span><ChevronDown size={14} /></button></div>
       </header>
-      {demoMode && <div className="demo-banner" role="status"><strong>DEMO PREVIEW</strong> Sample data only. Changes stay in this browser session; no database or authenticated API is used.</div>}
+      {demoMode && <div className="demo-banner" role="status"><strong>DEMO PREVIEW</strong> Fictional sample data only. Changes remain in browser memory until you leave the preview; no backend or database requests are made.</div>}
       {apiUnavailable && <div className="api-banner" role="alert">GraceLink API is unavailable. Start the Spring Boot service and configure PostgreSQL.</div>}
-      {view === "dashboard" ? <Dashboard demoMode={demoMode} demoMembers={previewMembers} onNavigate={setView} onGenderSelect={(gender) => { setMemberGender(gender); setView("members"); }} /> :
-        view === "members" ? <MembersPage demoMode={demoMode} previewMembers={previewMembers} onPreviewMembersChange={setPreviewMembers} csrf={csrf} onCsrfChange={setCsrf} search={search} onSearch={setSearch} selectedGender={memberGender} onGenderChange={setMemberGender} /> :
-        view === "ministries" ? <MinistriesPage demoMode={demoMode} csrf={csrf} onCsrfChange={setCsrf} selectedMinistryId={selectedMinistryId} onSelectMinistryId={setSelectedMinistryId} sidebarMinistries={sidebarMinistries} onMinistriesChanged={loadSidebarMinistries} globalSearch={search} /> :
-        view === "visitors" ? <VisitorsPage csrf={csrf} demoMode={demoMode} /> :
-        view === "care" ? <PastoralCarePage csrf={csrf} demoMode={demoMode} /> :
-        view === "journey" ? <SpiritualJourneyPage csrf={csrf} demoMode={demoMode} /> :
-        view === "activities" ? <ActivitiesPage csrf={csrf} demoMode={demoMode} /> :
-        view === "administration" ? <AdministrationPage csrf={csrf} onCsrfChange={setCsrf} userRoles={user.roles} /> :
-        <ModulePage view={view} />}
+      {demoMode ? <DemoPreviewWorkspace
+      view={view}
+      csrf={csrf}
+      onCsrfChange={setCsrf}
+      userRoles={user.roles}
+      previewMembers={previewMembers}
+      onPreviewMembersChange={setPreviewMembers}
+      search={search}
+      onSearch={setSearch}
+      selectedGender={memberGender}
+      onGenderChange={setMemberGender}
+      selectedMinistryId={selectedMinistryId}
+      onSelectMinistryId={setSelectedMinistryId}
+      sidebarMinistries={sidebarMinistries}
+      onMinistriesChanged={loadSidebarMinistries}
+      onDemoMinistriesChange={setSidebarMinistries}
+      onNavigate={setView}
+      onGenderSelect={(gender) => { setMemberGender(gender); setView("members"); }}
+      /> : view === "dashboard" ? <Dashboard demoMode={false} demoMembers={previewMembers} onNavigate={setView} onGenderSelect={(gender) => { setMemberGender(gender); setView("members"); }} /> :
+      view === "members" ? <MembersPage demoMode={false} previewMembers={previewMembers} onPreviewMembersChange={setPreviewMembers} csrf={csrf} onCsrfChange={setCsrf} search={search} onSearch={setSearch} selectedGender={memberGender} onGenderChange={setMemberGender} /> :
+      view === "ministries" ? <MinistriesPage demoMode={false} csrf={csrf} onCsrfChange={setCsrf} selectedMinistryId={selectedMinistryId} onSelectMinistryId={setSelectedMinistryId} sidebarMinistries={sidebarMinistries} onMinistriesChanged={loadSidebarMinistries} onDemoMinistriesChange={setSidebarMinistries} globalSearch={search} /> :
+      view === "visitors" ? <VisitorsPage csrf={csrf} demoMode={false} /> :
+      view === "care" ? <PastoralCarePage csrf={csrf} demoMode={false} /> :
+      view === "journey" ? <SpiritualJourneyPage csrf={csrf} demoMode={false} /> :
+      view === "activities" ? <ActivitiesPage csrf={csrf} demoMode={false} /> :
+      view === "administration" ? <AdministrationPage csrf={csrf} onCsrfChange={setCsrf} userRoles={user.roles} demoMode={false} /> :
+      <ModulePage view={view} demoMode={false} />}
     </main>
   </div>;
 }
 
-function LoginScreen({ onLogin, onDemo, allowDemo, error, apiUnavailable }: { onLogin: (email: string, password: string) => Promise<void>; onDemo: () => void; allowDemo: boolean; error: string; apiUnavailable: boolean }) {
+function DemoPreviewWorkspace({
+  view, csrf, onCsrfChange, userRoles, previewMembers, onPreviewMembersChange,
+  search, onSearch, selectedGender, onGenderChange, selectedMinistryId,
+  onSelectMinistryId, sidebarMinistries, onMinistriesChanged, onDemoMinistriesChange,
+  onNavigate, onGenderSelect,
+}: {
+  view: View;
+  csrf: string;
+  onCsrfChange: (value: string) => void;
+  userRoles: string[];
+  previewMembers: Member[];
+  onPreviewMembersChange: (members: Member[]) => void;
+  search: string;
+  onSearch: (value: string) => void;
+  selectedGender: string;
+  onGenderChange: (value: string) => void;
+  selectedMinistryId: string | null;
+  onSelectMinistryId: (id: string | null) => void;
+  sidebarMinistries: Ministry[];
+  onMinistriesChanged: () => Promise<void>;
+  onDemoMinistriesChange: (ministries: Ministry[]) => void;
+  onNavigate: (view: View) => void;
+  onGenderSelect: (gender: string) => void;
+}) {
+  return <>
+    <div hidden={view !== "dashboard"}><Dashboard demoMode demoMembers={previewMembers} onNavigate={onNavigate} onGenderSelect={onGenderSelect} /></div>
+    <div hidden={view !== "members"}><MembersPage demoMode previewMembers={previewMembers} onPreviewMembersChange={onPreviewMembersChange} csrf={csrf} onCsrfChange={onCsrfChange} search={search} onSearch={onSearch} selectedGender={selectedGender} onGenderChange={onGenderChange} /></div>
+    <div hidden={view !== "ministries"}><MinistriesPage demoMode csrf={csrf} onCsrfChange={onCsrfChange} selectedMinistryId={selectedMinistryId} onSelectMinistryId={onSelectMinistryId} sidebarMinistries={sidebarMinistries} onMinistriesChanged={onMinistriesChanged} onDemoMinistriesChange={onDemoMinistriesChange} globalSearch={search} /></div>
+    <div hidden={view !== "visitors"}><VisitorsPage csrf={csrf} demoMode /></div>
+    <div hidden={view !== "care"}><PastoralCarePage csrf={csrf} demoMode /></div>
+    <div hidden={view !== "journey"}><SpiritualJourneyPage csrf={csrf} demoMode /></div>
+    <div hidden={view !== "activities"}><ActivitiesPage csrf={csrf} demoMode /></div>
+    <div hidden={view !== "administration"}><AdministrationPage csrf={csrf} onCsrfChange={onCsrfChange} userRoles={userRoles} demoMode /></div>
+    <div hidden={view !== "finance"}><ModulePage view="finance" demoMode /></div>
+    <div hidden={view !== "settings"}><ModulePage view="settings" demoMode /></div>
+  </>;
+}
+
+function LoginScreen({ onLogin, onDemo, error, apiUnavailable }: { onLogin: (email: string, password: string) => Promise<void>; onDemo: () => void; error: string; apiUnavailable: boolean }) {
   return <main className="login-shell"><form className="login-card" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); void onLogin(String(data.get("email")), String(data.get("password"))); }}>
     <div className="login-brand"><span className="brand-mark"><img src={adeprLogo} alt="ADEPR logo" /></span><span className="brand-text"><span className="brand-subtitle">Itorero</span><span className="brand-title">Rehoboth</span></span></div><p className="eyebrow">CHURCH MANAGEMENT</p><h1>Welcome back</h1><p className="login-description">Sign in with your church account to continue.</p>
     {apiUnavailable && <div className="error-banner">Cannot reach the API. Start the backend and configure PostgreSQL.</div>}{error && <div className="error-banner" role="alert">{error}</div>}
     <label>Email address<input name="email" type="email" autoComplete="username" required /></label><label>Password<input name="password" type="password" autoComplete="current-password" required /></label><button className="add-button login-submit">Sign in</button><small>Accounts are provisioned by a system administrator.</small>
-    {allowDemo && <button type="button" className="preview-button" onClick={onDemo}>Open demo preview — no login required</button>}
+    <button type="button" className="preview-button" onClick={onDemo}>Open demo preview — no login required</button>
   </form></main>;
 }
 
@@ -409,7 +477,7 @@ const isYouthMinistry = (ministry: Ministry | null) =>
   Boolean(ministry && (ministry.name.trim().toLowerCase() === "urubyiruko" || ministry.category?.toLowerCase() === "youth"));
 
 function MinistriesPage({
-  demoMode, csrf, onCsrfChange, selectedMinistryId, onSelectMinistryId, sidebarMinistries, onMinistriesChanged, globalSearch,
+  demoMode, csrf, onCsrfChange, selectedMinistryId, onSelectMinistryId, sidebarMinistries, onMinistriesChanged, onDemoMinistriesChange, globalSearch,
 }: {
   demoMode: boolean;
   csrf: string;
@@ -418,6 +486,7 @@ function MinistriesPage({
   onSelectMinistryId: (id: string | null) => void;
   sidebarMinistries: Ministry[];
   onMinistriesChanged: () => Promise<void>;
+  onDemoMinistriesChange: (ministries: Ministry[]) => void;
   globalSearch: string;
 }) {
   const [ministries, setMinistries] = useState<Ministry[]>([]);
@@ -662,9 +731,14 @@ function MinistriesPage({
           activeMemberCount: editing && selected ? selected.activeMemberCount : 0,
           customFields: editing && selected ? selected.customFields : [],
         };
-        setMinistries((current) => editing
-          ? current.map((item) => item.id === saved.id ? saved : item)
-          : [saved, ...current]);
+        const nextMinistries = editing
+          ? ministries.map((item) => item.id === saved.id ? saved : item)
+          : [saved, ...ministries];
+        setMinistries(nextMinistries);
+        const nextSidebarMinistries = editing
+          ? sidebarMinistries.map((item) => item.id === saved.id ? saved : item)
+          : [saved, ...sidebarMinistries];
+        onDemoMinistriesChange(nextSidebarMinistries);
         setCreateOpen(false);
         showNotice(editing ? "Ministry updated in demo preview." : "Ministry created in demo preview.");
         if (editing) setSelected(saved); else await loadDetail(saved);
@@ -689,6 +763,7 @@ function MinistriesPage({
     if (demoMode) {
       const archived = { ...selected, status: "ARCHIVED" as const };
       setMinistries((current) => current.map((item) => item.id === archived.id ? archived : item));
+      onDemoMinistriesChange(sidebarMinistries.map((item) => item.id === archived.id ? archived : item));
       setSelected(archived);
       showNotice("Ministry archived in demo preview.");
       return;
@@ -1175,7 +1250,7 @@ type ModuleGuide = {
   outcome: string;
 };
 
-function ModulePage({ view }: { view: ModuleView }) {
+function ModulePage({ view, demoMode }: { view: ModuleView; demoMode: boolean }) {
   const modules: Record<ModuleView, ModuleGuide> = {
     visitors: {
       title: "Visitors", description: "Register first-time guests and make sure agreed follow-ups are owned and completed.", icon: UserRoundPlus,
@@ -1310,7 +1385,7 @@ function ModulePage({ view }: { view: ModuleView }) {
   const item = modules[view];
   const Icon = item.icon;
   return <div className="content">
-    <div className="page-header"><div><span className="eyebrow">GraceLink workflow guide</span><h1>{item.title}</h1><p>{item.description}</p></div></div>
+    <div className="page-header"><div><span className="eyebrow">{demoMode ? "DEMO PREVIEW · WORKFLOW GUIDE" : "GraceLink workflow guide"}</span><h1>{item.title}</h1><p>{item.description}</p></div></div>
     <section className="module-intro card">
       <span className="module-large-icon"><Icon size={24} /></span>
       <div><span className="guide-status">PLANNED WORKFLOW</span><h2>How {item.title.toLowerCase()} will work</h2><p>This guide describes the intended process. This page is not connected to a live workflow, and it does not save or change records.</p></div>

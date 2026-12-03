@@ -13,11 +13,12 @@ const roleLabel = (code: string) => code.replaceAll("_", " ").toLowerCase().repl
 const leadershipPositions = ["Main Leader", "Assistant Leader", "Secretary", "Treasurer", "Coordinator", "Department Leader"];
 
 export default function AdministrationPage({
-  csrf, onCsrfChange, userRoles,
+  csrf, onCsrfChange, userRoles, demoMode,
 }: {
   csrf: string;
   onCsrfChange: (value: string) => void;
   userRoles: string[];
+  demoMode: boolean;
 }) {
   const canManage = userRoles.some((role) => ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN"].includes(role));
   const canAudit = canManage || userRoles.includes("ROLE_AUDITOR");
@@ -192,11 +193,11 @@ export default function AdministrationPage({
 
   return <div className="content administration-page">
     <div className="page-header">
-      <div><span className="eyebrow">Governance and access</span><h1>Administration</h1><p>Manage accounts, role assignments, ministry leadership appointments and audit activity.</p></div>
+      <div><span className="eyebrow">{demoMode ? "DEMO PREVIEW · FICTIONAL ADMIN DATA" : "Governance and access"}</span><h1>Administration</h1><p>Manage accounts, role assignments, ministry leadership appointments and audit activity.</p></div>
       {canManage && tab === "Accounts" && <button className="add-button" onClick={() => setUserModal("create")}><Plus size={16} /> Create user</button>}
       {canManage && tab === "Leadership" && <button className="add-button" onClick={() => setLeadershipModal(true)}><Plus size={16} /> Appoint leader</button>}
     </div>
-    <div className="administration-scope"><Shield size={15} /> Role-based controls are enforced by the API. This installation is configured for one church; church-wide scope is applied to all accounts.</div>
+    <div className="administration-scope"><Shield size={15} />{demoMode ? "Controls are simulated with fictional accounts. No password is stored and no access changes are applied." : "Role-based controls are enforced by the API. This installation is configured for one church; church-wide scope is applied to all accounts."}</div>
     {canManage && overview && <section className="mini-metrics admin-metrics">
       <div><span>Total accounts</span><strong>{overview.totalUsers}</strong></div>
       <div><span>Enabled / disabled</span><strong>{overview.enabledUsers} / {overview.disabledUsers}</strong></div>
@@ -228,7 +229,7 @@ export default function AdministrationPage({
           </tr>)}
         </tbody></table>{!users.length && <div className="table-state">No user accounts match these filters.</div>}</div>
       </article>
-      <p className="admin-footnote"><KeyRound size={14} /> Passwords are stored as BCrypt hashes. New-account passwords are one-time setup credentials; share them through a private channel.</p>
+      {!demoMode && <p className="admin-footnote"><KeyRound size={14} /> Passwords are stored as BCrypt hashes. New-account passwords are one-time setup credentials; share them through a private channel.</p>}
     </>}
 
     {canManage && tab === "Roles & access" && <section className="admin-role-grid">
@@ -289,7 +290,7 @@ export default function AdministrationPage({
           {userModal === "create" ? <label className="form-span">Login email<input name="email" type="email" required maxLength={254} /></label> : <label className="form-span">Login email<input value={userModal.email} disabled readOnly /></label>}
           <label className="form-span">Display name<input name="displayName" required maxLength={160} defaultValue={typeof userModal === "string" ? "" : userModal.displayName} /></label>
           {userModal !== "create" && <label>Account status<select name="enabled" defaultValue={userModal.enabled ? "true" : "false"}><option value="true">Enabled</option><option value="false">Disabled</option></select></label>}
-          {userModal === "create" ? <label className="form-span">Temporary password<input name="password" type="password" required minLength={12} maxLength={72} autoComplete="new-password" /><small>At least 12 characters. Provide it to the user securely.</small></label> : <label className="form-span">Set new password (optional)<input name="password" type="password" minLength={12} maxLength={72} autoComplete="new-password" /><small>Leave blank to keep the current password.</small></label>}
+          {demoMode ? <p className="form-span">Preview accounts do not use passwords or create sign-in credentials.</p> : userModal === "create" ? <label className="form-span">Temporary password<input name="password" type="password" required minLength={12} maxLength={72} autoComplete="new-password" /><small>At least 12 characters. Provide it to the user securely.</small></label> : <label className="form-span">Set new password (optional)<input name="password" type="password" minLength={12} maxLength={72} autoComplete="new-password" /><small>Leave blank to keep the current password.</small></label>}
           <fieldset className="form-span admin-role-fieldset"><legend>Assigned roles</legend><div className="admin-role-options">
             {roles.filter((role) => userRoles.includes("ROLE_SUPER_ADMIN") || role.code !== "SUPER_ADMIN").map((role) => <label key={role.code}><input type="checkbox" name="roles" value={role.code} defaultChecked={typeof userModal !== "string" && userModal.roles.includes(role.code)} />{role.name}</label>)}
           </div></fieldset>

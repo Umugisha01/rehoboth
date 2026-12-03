@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Activity, BookOpen, Download, Plus, RefreshCw, Search, UserRound, X } from "lucide-react";
+import { Activity, BookOpen, Download, Plus, RefreshCw, Search, X } from "lucide-react";
 import {
   api, type DiscipleshipProgram, type JourneyDetail, type JourneyPerson,
   type JourneyRecord, type JourneySummary,
@@ -38,7 +38,6 @@ export default function SpiritualJourneyPage({ csrf, demoMode }: { csrf: string;
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
-    if (demoMode) return;
     setLoading(true);
     setError("");
     try {
@@ -170,11 +169,10 @@ export default function SpiritualJourneyPage({ csrf, demoMode }: { csrf: string;
     dialog === "conversion" ? "Conversion & baptism record" : dialog === "lesson" ? "Add program lesson" :
     selectedProgram ? "Edit discipleship program" : "Create discipleship program";
 
-  if (demoMode) return <WorkflowDemoNotice />;
   const journey = selected?.journey;
   return <section className="workflow-page">
     <header className="workflow-heading">
-      <div><p className="eyebrow">DISCIPLESHIP & INTEGRATION</p><h1>Spiritual Journey</h1><p>Record agreed next steps, mentor support, milestones, and discipleship progress.</p></div>
+      <div><p className="eyebrow">{demoMode ? "DEMO PREVIEW · FICTIONAL JOURNEYS" : "DISCIPLESHIP & INTEGRATION"}</p><h1>Spiritual Journey</h1><p>Record agreed next steps, mentor support, milestones, and discipleship progress.</p></div>
       <div className="workflow-heading-actions">
         <button className="secondary-button" onClick={() => void load()}><RefreshCw size={15} /> Refresh</button>
         <button className="secondary-button" onClick={exportList} disabled={tab === "journeys" ? !rows.length : !programs.length}><Download size={15} /> Export list</button>
@@ -365,8 +363,5 @@ function Info({ label, value }: { label: string; value: string }) {
 }
 function Pager({ page, totalPages, setPage }: { page: number; totalPages: number; setPage: (page: number) => void }) {
   return <footer className="workflow-pager"><span>{totalPages ? `Page ${page + 1} of ${totalPages}` : "No pages"}</span><div><button className="secondary-button" disabled={page <= 0} onClick={() => setPage(page - 1)}>Previous</button><button className="secondary-button" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Next</button></div></footer>;
-}
-function WorkflowDemoNotice() {
-  return <section className="workflow-demo-notice"><UserRound size={24} /><div><strong>Spiritual journey records are database-backed</strong><p>Demo preview does not load sample member, visitor, mentor, or discipleship records. Sign in with an authorized account to use this module.</p></div></section>;
 }
 function label(value: string) { return value.toLowerCase().replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }

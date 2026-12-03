@@ -67,7 +67,6 @@ export default function ActivitiesPage({ csrf, demoMode }: { csrf: string; demoM
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
-    if (demoMode) return;
     setLoading(true);
     setError("");
     try {
@@ -88,7 +87,7 @@ export default function ActivitiesPage({ csrf, demoMode }: { csrf: string; demoM
   useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
-    if (demoMode || section !== "calendar") return;
+    if (section !== "calendar") return;
     let active = true;
     const start = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
     const end = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0);
@@ -105,7 +104,7 @@ export default function ActivitiesPage({ csrf, demoMode }: { csrf: string; demoM
   }, [calendarMonth, demoMode, section]);
 
   const loadReports = useCallback(async () => {
-    if (demoMode || section !== "reports") return;
+    if (section !== "reports") return;
     setReportLoading(true);
     setError("");
     try {
@@ -236,10 +235,9 @@ export default function ActivitiesPage({ csrf, demoMode }: { csrf: string; demoM
   const activity = detail?.activity;
   const modalTitle = dialog === "create" ? "Create activity" : dialog === "edit" ? "Edit activity" : "Register participant";
 
-  if (demoMode) return <ActivityDemoNotice />;
   return <section className="workflow-page">
     <header className="workflow-heading">
-      <div><p className="eyebrow">EVENTS & PARTICIPATION</p><h1>Activities</h1><p>Plan church events, manage registrations, and review activity reports.</p></div>
+      <div><p className="eyebrow">{demoMode ? "DEMO PREVIEW · FICTIONAL ACTIVITIES" : "EVENTS & PARTICIPATION"}</p><h1>Activities</h1><p>Plan church events, manage registrations, and review activity reports.</p></div>
       <div className="workflow-heading-actions">
         <button className="secondary-button" onClick={() => void load()}><RefreshCw size={15} /> Refresh</button>
         <button className="secondary-button" onClick={() => exportEvents(rows, "gracelink-activities.csv")} disabled={!rows.length}><Download size={15} /> Export list</button>
@@ -467,7 +465,4 @@ function canRegister(activity: ActivityRecord) {
     && new Date(activity.startsAt).getTime() > now
     && (!activity.registrationOpensAt || new Date(activity.registrationOpensAt).getTime() <= now)
     && (!activity.registrationClosesAt || new Date(activity.registrationClosesAt).getTime() >= now);
-}
-function ActivityDemoNotice() {
-  return <section className="workflow-demo-notice"><CalendarDays size={24} /><div><strong>Activities are connected to the church database</strong><p>Demo preview does not create sample events or registrations. Sign in with an authorized account to create and manage real activities.</p></div></section>;
 }

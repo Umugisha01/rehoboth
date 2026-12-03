@@ -1,3 +1,5 @@
+import { demoRequest, resetDemoData } from "./demoApi";
+
 export type MemberStatus =
   | "ACTIVE"
   | "INACTIVE"
@@ -698,7 +700,14 @@ export class ApiError extends Error {
   }
 }
 
+let demoApiEnabled = false;
+export function setDemoApiEnabled(enabled: boolean) {
+  demoApiEnabled = enabled;
+  if (enabled) resetDemoData();
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (demoApiEnabled) return await demoRequest(path, init) as T;
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const response = await fetch(`/api${path}`, { ...init, headers, credentials: "include" });

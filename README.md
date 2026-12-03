@@ -17,13 +17,13 @@ Working end to end:
 Attendance is no longer available in the interface or dashboard API. Existing attendance tables, permissions, and records are retained in the database; no attendance data is deleted.
 
 The Ministries module is database-backed and includes dynamic ministry creation, parent/subministry relationships, central-directory member assignments, leadership history, groups, activities, attendance, custom fields, role-scoped access, audit records and CSV/print exports.
-In development demo preview mode, Ministries uses clearly labeled fictional records and allows create, edit, assignment and reporting interactions entirely in browser memory. Reloading the preview resets these changes and no database or API call is used.
+Demo preview is available from the sign-in screen in development and production. The Dashboard, Members, Ministries, Visitors, Pastoral Care, Spiritual Journey, Activities, and Administration modules use clearly labeled fictional records. Their forms, searches, filters, details, reports, exports, registrations, follow-ups, role changes, and leadership appointments are simulated in browser memory; changes remain available while navigating modules and reset when the preview is exited or the page is reloaded. Demo API requests are intercepted in the frontend and never reach the backend or database.
 
 Children and youth are integrated into the Ministries structure: **Abana** contains the complete child profiles, Sunday School classes, guardians, authorized pickup, check-in/check-out, safeguarding notes and reports; **Urubyiruko** contains youth profiles linked to central members, youth groups, leadership, activities, attendance and reports. Standalone Children and Youth navigation entries have been removed.
 
-Finance, notifications, settings, imports, and member profile editing currently show workflow guides rather than live record-management workflows. Those guides do not save data.
+Finance and Settings remain clearly labeled workflow guides rather than live record-management workflows. Notifications, imports, and member profile editing also do not save changes in the preview.
 
-The Visitors, Pastoral Care, and Spiritual Journey workflows require an authenticated account with an authorized role. Pastoral case notes are restricted to pastoral roles and should contain only information necessary for care. Visitor follow-up is blocked unless the visitor has given contact consent. Demo preview intentionally does not display fictional people or confidential records for these modules.
+In authenticated mode, the Visitors, Pastoral Care, and Spiritual Journey workflows require an authorized role. Pastoral case notes are restricted to pastoral roles and should contain only information necessary for care. Visitor follow-up is blocked unless the visitor has given contact consent. Preview records in these modules are fictional and are not connected to real people or accounts.
 
 ## Requirements
 
