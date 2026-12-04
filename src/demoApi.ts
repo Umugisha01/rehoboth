@@ -157,7 +157,7 @@ function createState(): DemoState {
   ];
   const now = date(0);
   const users: AdminUser[] = [
-    { id: "demo-user-1", email: "preview@gracelink.local", displayName: "Demo Preview Administrator", enabled: true, createdAt: date(-90), lastLoginAt: now, roles: ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN"] },
+    { id: "demo-user-1", email: "preview@itorerolink.local", displayName: "Demo Preview Administrator", enabled: true, createdAt: date(-90), lastLoginAt: now, roles: ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN"] },
     { id: "demo-user-2", email: "leader@example.local", displayName: "Aline Uwimana", enabled: true, createdAt: date(-45), roles: ["ROLE_MINISTRY_LEADER"] },
     { id: "demo-user-3", email: "auditor@example.local", displayName: "Eric Habimana", enabled: false, createdAt: date(-30), roles: ["ROLE_AUDITOR"] },
   ];

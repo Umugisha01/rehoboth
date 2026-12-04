@@ -229,7 +229,7 @@ export default function ActivitiesPage({ csrf, demoMode }: { csrf: string; demoM
     ...reports.byType.map((row) => ["Type", row.label, row.count]),
     ...reports.byMonth.map((row) => [`Month ${row.month}`, "Events", row.events]),
     ...reports.byMonth.map((row) => [`Month ${row.month}`, "Registrations", row.registrations]),
-  ], "gracelink-activities-report.csv");
+  ], "itorerolink-activities-report.csv");
 
   const monthDays = useMemo(() => getMonthDays(calendarMonth), [calendarMonth]);
   const activity = detail?.activity;
@@ -240,7 +240,7 @@ export default function ActivitiesPage({ csrf, demoMode }: { csrf: string; demoM
       <div><p className="eyebrow">{demoMode ? "DEMO PREVIEW · FICTIONAL ACTIVITIES" : "EVENTS & PARTICIPATION"}</p><h1>Activities</h1><p>Plan church events, manage registrations, and review activity reports.</p></div>
       <div className="workflow-heading-actions">
         <button className="secondary-button" onClick={() => void load()}><RefreshCw size={15} /> Refresh</button>
-        <button className="secondary-button" onClick={() => exportEvents(rows, "gracelink-activities.csv")} disabled={!rows.length}><Download size={15} /> Export list</button>
+        <button className="secondary-button" onClick={() => exportEvents(rows, "itorerolink-activities.csv")} disabled={!rows.length}><Download size={15} /> Export list</button>
         <button className="add-button" onClick={() => { setError(""); setDraftStart(initialDateTime()); setDialog("create"); }}><Plus size={16} /> Create activity</button>
       </div>
     </header>

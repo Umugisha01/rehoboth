@@ -1,4 +1,4 @@
-package org.gracelink.api.config;
+package org.itorerolink.api.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
@@ -21,9 +21,9 @@ public class BootstrapAdmin implements ApplicationRunner {
     public BootstrapAdmin(
         JdbcTemplate jdbc,
         PasswordEncoder passwordEncoder,
-        @Value("${gracelink.bootstrap.email}") String email,
-        @Value("${gracelink.bootstrap.password}") String password,
-        @Value("${gracelink.bootstrap.display-name}") String displayName
+        @Value("${itorerolink.bootstrap.email}") String email,
+        @Value("${itorerolink.bootstrap.password}") String password,
+        @Value("${itorerolink.bootstrap.display-name}") String displayName
     ) {
         this.jdbc = jdbc;
         this.passwordEncoder = passwordEncoder;

@@ -1,4 +1,4 @@
-package org.gracelink.api.ministries;
+package org.itorerolink.api.ministries;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

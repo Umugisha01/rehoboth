@@ -7,10 +7,10 @@ param(
     [int]$Port = 5432,
 
     [ValidatePattern('^[A-Za-z_][A-Za-z0-9_]{0,62}$')]
-    [string]$DatabaseName = "gracelink",
+    [string]$DatabaseName = "itorerolink",
 
     [ValidatePattern('^[A-Za-z_][A-Za-z0-9_]{0,62}$')]
-    [string]$AppUser = "gracelink_app",
+    [string]$AppUser = "itorerolink_app",
 
     [ValidatePattern('^[A-Za-z_][A-Za-z0-9_]{0,62}$')]
     [string]$AdminUser = "postgres"
@@ -106,7 +106,7 @@ $transferOwnerSql
     }
 
     $passwordBase64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($appPassword))
-    $connectionFile = Join-Path $localDirectory "gracelink-env.ps1"
+    $connectionFile = Join-Path $localDirectory "itorerolink-env.ps1"
     $connectionScript = @"
 `$env:DATABASE_URL = 'jdbc:postgresql://${HostName}:${Port}/${DatabaseName}?sslmode=disable'
 `$env:DATABASE_USERNAME = '$AppUser'
@@ -118,7 +118,7 @@ $transferOwnerSql
     Write-Host "Database '$DatabaseName' and login '$AppUser' are ready."
     Write-Host "Local connection settings were saved to $connectionFile"
     Write-Host "Load them in the backend PowerShell terminal with:"
-    Write-Host "  . .\.local\gracelink-env.ps1"
+    Write-Host "  . .\.local\itorerolink-env.ps1"
     Write-Host "The password is encoded for PowerShell syntax, not encrypted. Keep this file private."
     Write-Host "Do not commit it, share it, or use these local sslmode=disable settings outside your machine."
 } finally {

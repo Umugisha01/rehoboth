@@ -106,7 +106,7 @@ export default function PastoralCarePage({ csrf, demoMode }: { csrf: string; dem
     const csv = csvRows.map((line) => line.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    link.download = "gracelink-pastoral-care.csv";
+    link.download = "itorerolink-pastoral-care.csv";
     link.click();
     URL.revokeObjectURL(link.href);
   };

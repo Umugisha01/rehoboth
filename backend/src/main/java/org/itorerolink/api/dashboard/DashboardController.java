@@ -1,4 +1,4 @@
-package org.gracelink.api.dashboard;
+package org.itorerolink.api.dashboard;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;

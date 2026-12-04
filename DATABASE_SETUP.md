@@ -41,13 +41,13 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ### Step 3: Follow the two password prompts
 
-1. **Choose a new password** for the app user `gracelink_app` *(must be at least 16 characters)*.
+1. **Choose a new password** for the app user `itorerolink_app` *(must be at least 16 characters)*.
 2. **Enter your `postgres` administrator password** *(the one you chose when installing PostgreSQL)*.
 
 When it finishes:
-- Database created: `gracelink`
-- Database user created: `gracelink_app`
-- Connection settings saved to: `.local\gracelink-env.ps1`
+- Database created: `itorerolink`
+- Database user created: `itorerolink_app`
+- Connection settings saved to: `.local\itorerolink-env.ps1`
 
 ---
 
@@ -58,25 +58,25 @@ If you prefer creating the database yourself in **pgAdmin** or **SQL Shell (`psq
 1. Connect to PostgreSQL as `postgres` and run:
 
 ```sql
-CREATE USER gracelink_app;
-CREATE DATABASE gracelink OWNER gracelink_app;
+CREATE USER itorerolink_app;
+CREATE DATABASE itorerolink OWNER itorerolink_app;
 ```
 
-Set the new role's password privately: in `psql`, run `\password gracelink_app` and follow the hidden prompts; in pgAdmin, set it in the role's password field. Do not put a real password in this guide or another project file.
+Set the new role's password privately: in `psql`, run `\password itorerolink_app` and follow the hidden prompts; in pgAdmin, set it in the role's password field. Do not put a real password in this guide or another project file.
 
-2. Switch/connect to the new `gracelink` database and run:
+2. Switch/connect to the new `itorerolink` database and run:
 
 ```sql
-GRANT USAGE, CREATE ON SCHEMA public TO gracelink_app;
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO gracelink_app;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO gracelink_app;
+GRANT USAGE, CREATE ON SCHEMA public TO itorerolink_app;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO itorerolink_app;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO itorerolink_app;
 ```
 
 3. Set these environment variables in PowerShell before starting the backend:
 
 ```powershell
-$env:DATABASE_URL = "jdbc:postgresql://localhost:5432/gracelink?sslmode=disable"
-$env:DATABASE_USERNAME = "gracelink_app"
+$env:DATABASE_URL = "jdbc:postgresql://localhost:5432/itorerolink?sslmode=disable"
+$env:DATABASE_USERNAME = "itorerolink_app"
 $env:DATABASE_PASSWORD = (New-Object System.Net.NetworkCredential("", (Read-Host "App database password" -AsSecureString))).Password
 ```
 

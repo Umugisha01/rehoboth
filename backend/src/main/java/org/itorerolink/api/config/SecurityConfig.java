@@ -1,4 +1,4 @@
-package org.gracelink.api.config;
+package org.itorerolink.api.config;
 
 import javax.sql.DataSource;
 
@@ -174,7 +174,7 @@ public class SecurityConfig {
 
     @Bean
     CorsConfigurationSource corsConfigurationSource(
-            @Value("${gracelink.cors.allowed-origin}") String allowedOrigin) {
+            @Value("${itorerolink.cors.allowed-origin}") String allowedOrigin) {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(allowedOrigin));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));

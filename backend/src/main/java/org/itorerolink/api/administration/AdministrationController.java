@@ -1,4 +1,4 @@
-package org.gracelink.api.administration;
+package org.itorerolink.api.administration;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;

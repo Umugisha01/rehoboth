@@ -1,4 +1,4 @@
-package org.gracelink.api.web;
+package org.itorerolink.api.web;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -9,7 +9,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $rootDir = Split-Path -Parent $PSScriptRoot
-$envFile = Join-Path $rootDir ".local\gracelink-env.ps1"
+$envFile = Join-Path $rootDir ".local\itorerolink-env.ps1"
 
 if (-not (Test-Path -LiteralPath $envFile)) {
     throw "Missing $envFile. Run .\scripts\setup-local-db.ps1 first."

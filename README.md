@@ -1,6 +1,6 @@
-# GraceLink
+# ItoreroLink
 
-GraceLink is a React/TypeScript frontend and Spring Boot API backed by PostgreSQL. This guide explains how to create a local database, connect all three parts, or use Neon PostgreSQL.
+ItoreroLink is a React/TypeScript frontend and Spring Boot API backed by PostgreSQL. This guide explains how to create a local database, connect all three parts, or use Neon PostgreSQL.
 
 ## What is currently implemented
 
@@ -47,8 +47,8 @@ Set-Location D:\another\CHURCH
 Defaults:
 
 - PostgreSQL server: `localhost:5432`
-- Database: `gracelink`
-- Application database login: `gracelink_app`
+- Database: `itorerolink`
+- Application database login: `itorerolink_app`
 - PostgreSQL administrator login: `postgres`
 
 The script asks for the `postgres` administrator password. If your administrator role has a different name, supply it:
@@ -60,10 +60,10 @@ The script asks for the `postgres` administrator password. If your administrator
 You can also change the database or app login:
 
 ```powershell
-.\scripts\setup-local-db.ps1 -DatabaseName gracelink_dev -AppUser gracelink_dev_app
+.\scripts\setup-local-db.ps1 -DatabaseName itorerolink_dev -AppUser itorerolink_dev_app
 ```
 
-It saves the application connection settings in `.local\gracelink-env.ps1`. That file contains the app database password in reversible Base64 form, is excluded by `.gitignore`, and has Windows folder permissions restricted to the current user. It is **not encrypted**: keep it private and do not send or commit it.
+It saves the application connection settings in `.local\itorerolink-env.ps1`. That file contains the app database password in reversible Base64 form, is excluded by `.gitignore`, and has Windows folder permissions restricted to the current user. It is **not encrypted**: keep it private and do not send or commit it.
 
 If PowerShell blocks the script because of the current execution policy, run this once in that PowerShell window, then rerun the script:
 
@@ -93,15 +93,15 @@ Open a PowerShell terminal in the project directory. Load the settings created b
 
 ```powershell
 Set-Location D:\another\CHURCH
-. .\.local\gracelink-env.ps1
+. .\.local\itorerolink-env.ps1
 ```
 
-Set the first administrator credentials for GraceLink. This is the **application login**, not the PostgreSQL administrator login:
+Set the first administrator credentials for ItoreroLink. This is the **application login**, not the PostgreSQL administrator login:
 
 ```powershell
 $env:BOOTSTRAP_ADMIN_EMAIL = "admin@example.org"
 $env:BOOTSTRAP_ADMIN_PASSWORD = "choose-a-unique-password-at-least-12-characters"
-$env:BOOTSTRAP_ADMIN_NAME = "GraceLink Administrator"
+$env:BOOTSTRAP_ADMIN_NAME = "ItoreroLink Administrator"
 $env:FRONTEND_ORIGIN = "http://localhost:5173"
 $env:COOKIE_SECURE = "false"
 ```
@@ -143,9 +143,9 @@ npm run dev
 
 Open `http://localhost:5173` and sign in with `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`. Vite forwards `/api` requests to `http://localhost:8080`; the browser does not connect directly to PostgreSQL.
 
-### Install GraceLink on a phone or computer
+### Install ItoreroLink on a phone or computer
 
-The production frontend is an installable Progressive Web App (PWA). Deploy it to an HTTPS address, open that address in a supported browser, and choose **Install app** in GraceLink or the browser's install menu. On iPhone or iPad, open the site in Safari, tap **Share**, then choose **Add to Home Screen**. Once installed, GraceLink opens in its own app window without browser controls.
+The production frontend is an installable Progressive Web App (PWA). Deploy it to an HTTPS address, open that address in a supported browser, and choose **Install app** in ItoreroLink or the browser's install menu. On iPhone or iPad, open the site in Safari, tap **Share**, then choose **Add to Home Screen**. Once installed, ItoreroLink opens in its own app window without browser controls.
 
 The service worker caches only the built frontend shell and static assets. Sign-in, the API, and church records still require an internet connection; API responses and sensitive records are not cached for offline use. The local Vite development server is for development and is not an installable production distribution.
 
@@ -164,13 +164,13 @@ Browser
 | Frontend → API | Vite `/api` proxy to `http://localhost:8080` | `vite.config.ts`; no database credentials belong in the frontend |
 | API → database | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Backend process environment |
 | API CORS origin | `FRONTEND_ORIGIN` | Set to the exact frontend origin |
-| Admin bootstrap | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `BOOTSTRAP_ADMIN_NAME` | Creates the first GraceLink sign-in account if it does not exist |
+| Admin bootstrap | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `BOOTSTRAP_ADMIN_NAME` | Creates the first ItoreroLink sign-in account if it does not exist |
 
-PowerShell environment variables are scoped to that terminal process. Load `.local\gracelink-env.ps1` and set the bootstrap variables in the same terminal where you run Maven. The `.env.example` file is a reference template; neither Maven nor Spring Boot automatically reads it.
+PowerShell environment variables are scoped to that terminal process. Load `.local\itorerolink-env.ps1` and set the bootstrap variables in the same terminal where you run Maven. The `.env.example` file is a reference template; neither Maven nor Spring Boot automatically reads it.
 
 ## Test the implemented functionality
 
-1. Sign in with the bootstrap GraceLink application account.
+1. Sign in with the bootstrap ItoreroLink application account.
 2. Register a member and check the returned member ID and member directory.
 3. Search by name, member ID, phone, and email; try the status and gender filters and pagination.
 4. Export the displayed directory page to CSV.

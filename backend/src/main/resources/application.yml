@@ -10,10 +10,10 @@ server:
         same-site: lax
 spring:
   application:
-    name: gracelink-api
+    name: itorerolink-api
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/gracelink}
-    username: ${DATABASE_USERNAME:gracelink}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/itorerolink}
+    username: ${DATABASE_USERNAME:itorerolink}
     password: ${DATABASE_PASSWORD:}
     hikari:
       maximum-pool-size: 10
@@ -31,10 +31,10 @@ spring:
   sql:
     init:
       mode: never
-gracelink:
+itorerolink:
   bootstrap:
     email: ${BOOTSTRAP_ADMIN_EMAIL:}
     password: ${BOOTSTRAP_ADMIN_PASSWORD:}
-    display-name: ${BOOTSTRAP_ADMIN_NAME:GraceLink Administrator}
+    display-name: ${BOOTSTRAP_ADMIN_NAME:ItoreroLink Administrator}
   cors:
     allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}

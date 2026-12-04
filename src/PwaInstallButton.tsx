@@ -14,9 +14,9 @@ function installInstructions() {
   if (isAppleMobile) return "In Safari, tap Share, then choose Add to Home Screen.";
   if (/Android/.test(userAgent)) return "In Chrome, open the browser menu and choose Install app or Add to Home screen.";
   if (/Macintosh|Mac OS X/.test(userAgent)) {
-    return "In Safari, choose File > Add to Dock. In Chrome or Edge, open the browser menu and choose Install GraceLink.";
+    return "In Safari, choose File > Add to Dock. In Chrome or Edge, open the browser menu and choose Install ItoreroLink.";
   }
-  return "In Chrome or Edge, select the install icon in the address bar, or open the browser menu and choose Install GraceLink.";
+  return "In Chrome or Edge, select the install icon in the address bar, or open the browser menu and choose Install ItoreroLink.";
 }
 
 export default function PwaInstallButton({

@@ -138,7 +138,7 @@ export default function VisitorsPage({ csrf, demoMode }: { csrf: string; demoMod
     ])].map((line) => line.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    link.download = "gracelink-visitors.csv";
+    link.download = "itorerolink-visitors.csv";
     link.click();
     URL.revokeObjectURL(link.href);
   };

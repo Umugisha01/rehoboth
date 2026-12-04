@@ -1,4 +1,4 @@
-package org.gracelink.api.activities;
+package org.itorerolink.api.activities;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;

@@ -160,7 +160,7 @@ export default function SpiritualJourneyPage({ csrf, demoMode }: { csrf: string;
     const csv = records.map((line) => line.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    link.download = tab === "journeys" ? "gracelink-spiritual-journeys.csv" : "gracelink-discipleship-programs.csv";
+    link.download = tab === "journeys" ? "itorerolink-spiritual-journeys.csv" : "itorerolink-discipleship-programs.csv";
     link.click();
     URL.revokeObjectURL(link.href);
   };
