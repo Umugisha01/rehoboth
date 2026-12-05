@@ -26,12 +26,7 @@ const navigation: Array<{ id: View; label: string; icon: typeof Users }> = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "members", label: "Members", icon: Users },
   { id: "ministries", label: "Ministries", icon: Church },
-  { id: "visitors", label: "Visitors", icon: UserRoundPlus },
-  { id: "care", label: "Pastoral Care", icon: HeartHandshake },
-  { id: "journey", label: "Spiritual Journey", icon: Activity },
-  { id: "activities", label: "Activities", icon: CalendarDays },
   { id: "administration", label: "Administration", icon: Shield },
-  { id: "finance", label: "Finance", icon: CircleDollarSign },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -209,14 +204,6 @@ export default function App() {
         {navigation.map(({ id, label, icon: Icon }) => {
           if (!demoMode && id === "administration" && !user.roles.some((role) =>
             ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_AUDITOR"].includes(role))) return null;
-          if (!demoMode && id === "visitors" && !user.roles.some((role) =>
-            ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_PASTOR", "ROLE_VISITOR_COORDINATOR"].includes(role))) return null;
-          if (!demoMode && id === "care" && !user.roles.some((role) =>
-            ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_PASTOR", "ROLE_PASTORAL_CARE_LEAD"].includes(role))) return null;
-          if (!demoMode && id === "journey" && !user.roles.some((role) =>
-            ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_PASTOR", "ROLE_DISCIPLESHIP_COORDINATOR"].includes(role))) return null;
-          if (id === "activities" && !demoMode && !user.roles.some((role) =>
-            ["ROLE_SUPER_ADMIN", "ROLE_CHURCH_ADMIN", "ROLE_PASTOR", "ROLE_ACTIVITY_COORDINATOR"].includes(role))) return null;
           if (id !== "ministries") {
             return <button className={`nav-item ${view === id ? "active" : ""}`} key={id} onClick={() => { setView(id); setMobileNav(false); }}><Icon size={17} /><span>{label}</span>{id === "members" && <span className="nav-count">Directory</span>}</button>;
           }
@@ -371,7 +358,6 @@ function Dashboard({ demoMode, demoMembers, onNavigate, onGenderSelect }: { demo
   const cards = [
     ["Total Members", data.totalMembers, Users, "blue", "members"],
     ["Active Members", data.activeMembers, UserRoundPlus, "green", "members"],
-    ["Visitors", data.visitors, CalendarHeart, "orange", "visitors"],
     ["Ministries", data.ministries, Church, "purple", "ministries"],
     ["Inactive Members", data.inactiveMembers, Users, "rose", "members"],
     ["Pending Members", data.pendingMembers, UserRoundPlus, "gold", "members"],
@@ -387,7 +373,7 @@ function Dashboard({ demoMode, demoMembers, onNavigate, onGenderSelect }: { demo
         {data.demographics.length ? <><div className="demographic-chart"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={data.demographics} dataKey="value" nameKey="label" innerRadius={53} outerRadius={78} paddingAngle={2} onClick={(entry) => onGenderSelect(String(entry.label))} style={{ cursor: "pointer" }}>{data.demographics.map((item, index) => <Cell key={item.label} fill={["#557aa7", "#ddaf73", "#8b83b4", "#aeb8c5"][index % 4]} />)}</Pie><Tooltip formatter={(value, _name, item) => [value, titleCase(String(item.payload.label))]} /></PieChart></ResponsiveContainer></div><div className="demographic-legend">{data.demographics.map((item, index) => <button key={item.label} onClick={() => onGenderSelect(item.label)}><span className="legend-dot" style={{ background: ["#557aa7", "#ddaf73", "#8b83b4", "#aeb8c5"][index % 4] }} />{titleCase(item.label)}<strong>{item.value}</strong></button>)}</div></> : <EmptyState title={loading ? "Loading demographics…" : "No member demographics yet"} detail="Demographic data will appear when members are registered." />}
       </article>
     </section>
-    <section className="lower-grid"><article className="card table-card"><div className="card-header"><div><h2>Recently Registered</h2><p>Latest member records</p></div><button className="card-action" onClick={() => onNavigate("members")}>View directory →</button></div><MemberTable members={data.recentMembers} loading={loading} /></article><article className="card"><div className="card-header"><div><h2>Pastoral Care</h2><p>Upcoming visits and open cases</p></div><button className="card-action" onClick={() => onNavigate("care")}>Open care →</button></div><EmptyState title="No upcoming care tasks" detail="Authorized pastoral staff can schedule visits and follow-ups." /></article></section>
+    <section className="card table-card" style={{ marginTop: 15 }}><div className="card-header"><div><h2>Recently Registered</h2><p>Latest member records</p></div><button className="card-action" onClick={() => onNavigate("members")}>View directory →</button></div><MemberTable members={data.recentMembers} loading={loading} /></section>
   </div>;
 }
 
